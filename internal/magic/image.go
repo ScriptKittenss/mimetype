@@ -117,10 +117,15 @@ func Icns(raw []byte, _ uint32) bool {
 	return bytes.HasPrefix(raw, []byte("icns"))
 }
 
-// Tiff matches a Tagged Image File Format file.
+// Tiff matches a Tagged Image File Format file, including BigTIFF.
+// BigTIFF uses version 43 instead of 42, followed by an offset bytesize of 8
+// and two reserved zero bytes.
+// https://www.awaresystems.be/imaging/tiff/bigtiff.html
 func Tiff(raw []byte, _ uint32) bool {
 	return bytes.HasPrefix(raw, []byte{0x49, 0x49, 0x2A, 0x00}) ||
-		bytes.HasPrefix(raw, []byte{0x4D, 0x4D, 0x00, 0x2A})
+		bytes.HasPrefix(raw, []byte{0x4D, 0x4D, 0x00, 0x2A}) ||
+		bytes.HasPrefix(raw, []byte{0x49, 0x49, 0x2B, 0x00, 0x08, 0x00, 0x00, 0x00}) ||
+		bytes.HasPrefix(raw, []byte{0x4D, 0x4D, 0x00, 0x2B, 0x00, 0x08, 0x00, 0x00})
 }
 
 // Bpg matches a Better Portable Graphics file.
